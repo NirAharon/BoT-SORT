@@ -150,8 +150,14 @@ class GMC:
 
             return H
 
-        # Match descriptors.
-        knnMatches = self.matcher.knnMatch(self.prevDescriptors, descriptors, 2)
+        # The ratio test needs two neighbors for each descriptor.
+        knnMatches = []
+        if (self.prevDescriptors is not None and descriptors is not None
+                and self.prevDescriptors.size and descriptors.size):
+            knnMatches = [
+                pair for pair in self.matcher.knnMatch(self.prevDescriptors, descriptors, 2)
+                if len(pair) == 2
+            ]
 
         # Filtered matches based on smallest spatial distance
         matches = []
